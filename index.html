@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESKULKU - Ekstrakurikuler Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .view {
+            display: none;
+        }
+        .view.active {
+            display: block;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #a8a8a8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #888;
+        }
+        .active-nav {
+           font-weight: 700;
+           box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .student-bg {
+            background-color: #0093E9;
+            background-image: linear-gradient(160deg, #0093E9 0%, #80D0C7 100%);
+        }
+        .admin-bg {
+            background-color: #85FFBD;
+            background-image: linear-gradient(45deg, #85FFBD 0%, #FFFB7D 100%);
+        }
+    </style>
+</head>
+<body class="gradient-bg text-gray-800">
+
+    <!-- Container Utama -->
+    <div id="app" class="max-w-7xl mx-auto p-4 min-h-screen">
+
+        <!-- Notifikasi Toast -->
+        <div id="toast" class="fixed top-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-lg z-50 transform translate-x-[150%] transition-transform duration-500">
+            <p id="toast-message">Notifikasi!</p>
+        </div>
+
+        <!-- LAYAR LOGIN -->
+        <div id="login-view" class="view active">
+            <div class="min-h-screen flex items-center justify-center">
+                <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md backdrop-blur-sm bg-opacity-90">
+                    <div class="text-center mb-8">
+                        <i class="fas fa-school text-6xl text-teal-500"></i>
+                        <h1 class="text-4xl font-bold text-gray-800 mt-4">ESKULKU</h1>
+                        <p class="text-gray-500 font-medium">(Ekstrakurikuler Online)</p>
+                        <p class="text-gray-600 font-semibold mt-1">SMA NEGERI 1 DRAMAGA</p>
+                    </div>
+                    <form id="login-form" class="space-y-4">
+                        <div>
+                            <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                            <input type="text" id="username" name="username" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500" placeholder="Masukkan username">
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                            <input type="password" id="password" name="password" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-teal-500 focus:border-teal-500" placeholder="Masukkan password">
+                        </div>
+                        <p id="login-error" class="text-red-500 text-sm !mt-2 hidden"></p>
+                        <button type="submit" class="w-full bg-teal-500 text-white py-2.5 rounded-lg hover:bg-teal-600 transition-colors font-semibold shadow-md hover:shadow-lg">Login</button>
+                    </form>
+                    <div class="text-xs text-center text-gray-400 mt-6 space-y-2">
+                        <p class="font-semibold">Akun Demo:</p>
+                        <p><span class="font-semibold">Siswa:</span> username: <span class="font-mono bg-gray-200 px-1.5 py-0.5 rounded">siswa</span>, pass: <span class="font-mono bg-gray-200 px-1.5 py-0.5 rounded">123</span></p>
+                        <p><span class="font-semibold">Admin:</span> username: <span class="font-mono bg-gray-200 px-1.5 py-0.5 rounded">admin</span>, pass: <span class="font-mono bg-gray-200 px-1.5 py-0.5 rounded">123</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LAYAR SISWA -->
+        <div id="student-view" class="view">
+            <!-- Header Siswa -->
+            <header class="bg-white/80 backdrop-blur-sm shadow-md rounded-2xl p-4 mb-6 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-teal-600">Dashboard Siswa</h1>
+                <div>
+                    <span id="student-name" class="mr-4 font-semibold">Siswa Demo</span>
+                    <button id="student-logout-btn" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition shadow">Logout</button>
+                </div>
+            </header>
+
+            <!-- Navigasi Siswa -->
+            <nav class="flex space-x-2 mb-6 bg-white/70 backdrop-blur-sm p-2 rounded-xl shadow-sm">
+                <button data-target="student-home" class="nav-btn student-nav-btn active-nav w-full text-center px-4 py-2 rounded-lg font-semibold bg-teal-500 text-white">Daftar Ekskul</button>
+                <button data-target="student-schedule" class="nav-btn student-nav-btn w-full text-center px-4 py-2 rounded-lg font-semibold text-gray-600 hover:bg-teal-100">Jadwal</button>
+                <button data-target="student-history" class="nav-btn student-nav-btn w-full text-center px-4 py-2 rounded-lg font-semibold text-gray-600 hover:bg-teal-100">Riwayat & Sertifikat</button>
+            </nav>
+
+            <!-- Konten Siswa -->
+            <main id="student-content">
+                <div id="student-home" class="student-page">
+                    <div id="extracurricular-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+                <div id="student-schedule" class="student-page hidden bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-md"></div>
+                <div id="student-history" class="student-page hidden bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-md"></div>
+            </main>
+        </div>
+
+        <!-- LAYAR ADMIN -->
+        <div id="admin-view" class="view">
+             <!-- Header Admin -->
+            <header class="bg-white/80 backdrop-blur-sm shadow-md rounded-2xl p-4 mb-6 flex justify-between items-center">
+                <h1 class="text-2xl font-bold text-orange-600">Dashboard Admin</h1>
+                <button id="admin-logout-btn" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition shadow">Logout</button>
+            </header>
+
+            <!-- Navigasi Admin -->
+            <nav class="flex flex-wrap space-x-2 mb-6 bg-white/70 backdrop-blur-sm p-2 rounded-xl shadow-sm">
+                <button data-target="admin-members" class="nav-btn admin-nav-btn active-nav flex-grow text-center px-4 py-2 rounded-lg font-semibold bg-orange-500 text-white">Kelola Anggota</button>
+                <button data-target="admin-ekskul" class="nav-btn admin-nav-btn flex-grow text-center px-4 py-2 rounded-lg font-semibold text-gray-600 hover:bg-orange-100">Kelola Ekskul</button>
+                <button data-target="admin-schedule" class="nav-btn admin-nav-btn flex-grow text-center px-4 py-2 rounded-lg font-semibold text-gray-600 hover:bg-orange-100">Kelola Jadwal</button>
+                <button data-target="admin-attendance" class="nav-btn admin-nav-btn flex-grow text-center px-4 py-2 rounded-lg font-semibold text-gray-600 hover:bg-orange-100">Penilaian</button>
+                <button data-target="admin-export" class="nav-btn admin-nav-btn flex-grow text-center px-4 py-2 rounded-lg font-semibold text-gray-600 hover:bg-orange-100">Data Siswa</button>
+            </nav>
+
+            <!-- Konten Admin -->
+            <main id="admin-content">
+                <div id="admin-members" class="admin-page bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-md"></div>
+                <div id="admin-ekskul" class="admin-page hidden bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-md"></div>
+                <div id="admin-schedule" class="admin-page hidden bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-md"></div>
+                <div id="admin-attendance" class="admin-page hidden bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-md"></div>
+                <div id="admin-export" class="admin-page hidden bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-md"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Pendaftaran -->
+    <div id="register-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-40">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-lg">
+            <h2 class="text-2xl font-bold mb-4">Formulir Pendaftaran</h2>
+            <form id="register-form">
+                <input type="hidden" id="register-ekskul-id">
+                <h3 id="register-ekskul-name" class="text-xl font-semibold mb-4 text-teal-600"></h3>
+                <div class="mb-4">
+                    <label for="student-name-input" class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                    <input type="text" id="student-name-input" class="mt-1 w-full px-4 py-2 border rounded-lg" required>
+                </div>
+                <div class="mb-4">
+                    <label for="student-class-input" class="block text-sm font-medium text-gray-700">Kelas</label>
+                    <input type="text" id="student-class-input" class="mt-1 w-full px-4 py-2 border rounded-lg" required placeholder="Contoh: XI IPA 1">
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="cancel-register-btn" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400">Batal</button>
+                    <button type="submit" class="bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600">Daftar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi -->
+    <div id="confirmation-modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden z-50">
+        <div class="bg-white p-6 rounded-2xl shadow-xl w-full max-w-sm text-center">
+            <div class="text-red-500 mb-4">
+                <i class="fas fa-exclamation-triangle fa-3x"></i>
+            </div>
+            <h2 id="confirmation-title" class="text-xl font-bold mb-2">Apakah Anda Yakin?</h2>
+            <p id="confirmation-message" class="text-gray-600 mb-6">Aksi ini tidak dapat dibatalkan.</p>
+            <div class="flex justify-center space-x-4">
+                <button id="cancel-confirmation-btn" class="bg-gray-300 text-gray-800 px-6 py-2 rounded-lg hover:bg-gray-400 font-semibold">Batal</button>
+                <button id="confirm-action-btn" class="bg-red-600 text-white px-6 py-2 rounded-lg hover:bg-red-700 font-semibold">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- DATABASE LOKAL (Simulasi) ---
+        let extracurriculars = [
+            { id: 1, name: "Pramuka", icon: "fa-campground", description: "Kegiatan kepanduan yang membentuk karakter dan kemandirian.", schedule: "Sabtu, 14:00 - 16:00" },
+            { id: 2, name: "Seni Tari", icon: "fa-person-dancing", description: "Mempelajari berbagai tarian tradisional dan modern.", schedule: "Rabu, 15:30 - 17:00" },
+            { id: 3, name: "Teater", icon: "fa-masks-theater", description: "Mengasah kemampuan akting, olah vokal, dan pementasan.", schedule: "Jumat, 15:30 - 17:30" },
+            { id: 4, name: "Pencak Silat", icon: "fa-user-ninja", description: "Seni bela diri tradisional Indonesia untuk kesehatan dan prestasi.", schedule: "Selasa & Kamis, 16:00 - 17:30" },
+            { id: 5, name: "Paduan Suara", icon: "fa-music", description: "Mengembangkan bakat vokal dan harmoni dalam bernyanyi.", schedule: "Senin, 15:30 - 17:00" },
+            { id: 6, name: "Nihongo Kurabu", icon: "fa-torii-gate", description: "Klub untuk mempelajari bahasa dan budaya Jepang.", schedule: "Rabu, 16:00 - 17:30" },
+            { id: 7, name: "Karate", icon: "fa-person-burst", description: "Bela diri asal Jepang untuk disiplin dan kekuatan fisik.", schedule: "Senin & Rabu, 16:00 - 17:30" },
+            { id: 8, name: "Handball", icon: "fa-volleyball", description: "Olahraga tim bola tangan yang cepat dan dinamis.", schedule: "Jumat, 15:30 - 17:00" },
+            { id: 9, name: "Futsal", icon: "fa-futbol", description: "Sepak bola dalam ruangan untuk mengasah teknik dan kerjasama.", schedule: "Selasa & Jumat, 16:00 - 17:30" },
+            { id: 10, name: "Sinematografi", icon: "fa-film", description: "Belajar membuat film, dari penulisan naskah hingga editing.", schedule: "Kamis, 15:30 - 17:30" },
+            { id: 11, name: "Paskibra", icon: "fa-flag", description: "Pasukan pengibar bendera yang melatih disiplin dan patriotisme.", schedule: "Sabtu, 08:00 - 11:00" },
+            { id: 12, name: "Rohis", icon: "fa-mosque", description: "Kerohanian Islam untuk pendalaman agama dan kegiatan sosial.", schedule: "Jumat, 13:00 - 14:30" },
+            { id: 13, name: "Basket", icon: "fa-basketball", description: "Olahraga tim bola basket untuk prestasi dan kebugaran.", schedule: "Senin & Kamis, 16:00 - 17:30" },
+            { id: 14, name: "Voli", icon: "fa-volleyball", description: "Permainan bola voli untuk rekreasi dan kompetisi.", schedule: "Rabu & Jumat, 16:00 - 17:30" },
+            { id: 15, name: "Karya Ilmiah Remaja (KIR)", icon: "fa-flask", description: "Mengembangkan kemampuan penelitian dan penulisan ilmiah.", schedule: "Selasa, 15:30 - 17:00" },
+            { id: 16, name: "Palang Merah Remaja (PMR)", icon: "fa-kit-medical", description: "Kegiatan kemanusiaan dan pertolongan pertama.", schedule: "Kamis, 15:30 - 17:00" },
+            { id: 17, name: "English Club", icon: "fa-language", description: "Meningkatkan kemampuan berbahasa Inggris secara aktif.", schedule: "Rabu, 15:30 - 17:00" }
+        ];
+        
+        let registeredStudents = [
+            { id: 101, studentName: "Budi Santoso", studentClass: "X IPA 1", ekskulId: 13, status: 'Disetujui', points: 25 },
+            { id: 102, studentName: "Citra Lestari", studentClass: "XI IPS 2", ekskulId: 2, status: 'Disetujui', points: 40 },
+            { id: 103, studentName: "Dewi Anggraini", studentClass: "X IPS 3", ekskulId: 5, status: 'Menunggu', points: 0 },
+        ];
+        
+        let currentUser = null; // { name: string, class?: string, role: 'student' | 'admin' }
+        let confirmActionCallback = null;
+
+        // --- ELEMEN DOM ---
+        const loginForm = document.getElementById('login-form');
+        const studentNavBtns = document.querySelectorAll('.student-nav-btn');
+        const adminNavBtns = document.querySelectorAll('.admin-nav-btn');
+        const studentPages = document.querySelectorAll('.student-page');
+        const adminPages = document.querySelectorAll('.admin-page');
+
+        // --- FUNGSI ---
+        const switchView = (viewId) => {
+            document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === viewId));
+        };
+
+        const showToast = (message, isSuccess = true) => {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.className = `fixed top-5 right-5 text-white py-2 px-4 rounded-lg shadow-lg z-50 transform transition-transform duration-500 ${isSuccess ? 'bg-teal-500' : 'bg-red-500'}`;
+            toast.classList.remove('translate-x-[150%]');
+            setTimeout(() => toast.classList.add('translate-x-[150%]'), 3000);
+        };
+        
+        const showConfirmationModal = (message, onConfirm) => {
+            document.getElementById('confirmation-message').textContent = message;
+            confirmActionCallback = onConfirm;
+            document.getElementById('confirmation-modal').classList.remove('hidden');
+        };
+        
+        const renderAll = () => {
+             // Student
+             renderExtracurriculars();
+             renderStudentSchedule();
+             renderStudentHistory();
+             // Admin
+             renderAdminMembers();
+             renderAdminEkskul();
+             renderAdminSchedule();
+             renderAttendanceList();
+             renderAdminExport();
+        }
+
+        // --- RENDER FUNCTIONS (STUDENT) ---
+        const renderExtracurriculars = () => {
+            const container = document.getElementById('extracurricular-list');
+            container.innerHTML = '';
+            extracurriculars.forEach(e => {
+                const isRegistered = currentUser && currentUser.role === 'student' && registeredStudents.some(s => s.studentName === currentUser.name && s.ekskulId === e.id);
+                container.innerHTML += `
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden transition-transform hover:scale-105 duration-300">
+                        <div class="p-6">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <i class="fas ${e.icon} text-3xl text-teal-500"></i>
+                                <h3 class="text-xl font-bold">${e.name}</h3>
+                            </div>
+                            <p class="text-gray-600 mb-4 h-12">${e.description}</p>
+                            <p class="text-sm text-gray-500 mb-4"><i class="far fa-clock mr-2"></i>${e.schedule}</p>
+                            <button ${isRegistered ? 'disabled' : ''} data-id="${e.id}" data-name="${e.name}" class="register-btn w-full font-semibold py-2 px-4 rounded-lg transition-colors ${isRegistered ? 'bg-gray-300 text-gray-500 cursor-not-allowed' : 'bg-teal-500 text-white hover:bg-teal-600'}">
+                                ${isRegistered ? 'Terdaftar' : 'Daftar Sekarang'}
+                            </button>
+                        </div>
+                    </div>`;
+            });
+        };
+        
+        const renderStudentSchedule = () => {
+            const container = document.getElementById('student-schedule');
+            container.innerHTML = `<h2 class="text-2xl font-bold mb-4">Kalender Kegiatan Ekstrakurikuler</h2><div class="space-y-4"></div>`;
+            const list = container.querySelector('.space-y-4');
+            extracurriculars.sort((a,b) => a.schedule.localeCompare(b.schedule)).forEach(e => {
+                list.innerHTML += `
+                    <div class="bg-gray-50 p-3 rounded-lg flex justify-between items-center">
+                        <div><p class="font-semibold">${e.name}</p><p class="text-sm text-gray-600">${e.schedule}</p></div>
+                        <i class="fas ${e.icon} text-gray-400"></i>
+                    </div>`;
+            });
+        };
+
+        const renderStudentHistory = () => {
+            const container = document.getElementById('student-history');
+            container.innerHTML = `<h2 class="text-2xl font-bold mb-4">Riwayat & Poin Prestasi</h2><div id="history-list"></div>`;
+            const list = document.getElementById('history-list');
+
+            if (!currentUser || currentUser.role !== 'student') return;
+            const myRegistrations = registeredStudents.filter(s => s.studentName === currentUser.name);
+
+            if (myRegistrations.length === 0) {
+                 list.innerHTML = `<p class="text-gray-500">Anda belum mendaftar ekskul apapun.</p>`;
+                 return;
+            }
+            let content = '<div class="space-y-4">';
+            myRegistrations.forEach(reg => {
+                const ekskul = extracurriculars.find(e => e.id === reg.ekskulId);
+                content += `
+                    <div class="bg-gray-50 p-4 rounded-lg flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-lg">${ekskul ? ekskul.name : 'Ekskul Dihapus'}</h4>
+                            <p class="text-sm ${reg.status === 'Disetujui' ? 'text-green-600' : 'text-yellow-600'}">Status: ${reg.status}</p>
+                            <p class="text-sm text-gray-500">Poin Prestasi: <strong>${reg.points || 0}</strong></p>
+                        </div>
+                        ${reg.status === 'Disetujui' && ekskul ? `<button data-name="${currentUser.name}" data-ekskul="${ekskul.name}" class="download-cert-btn bg-teal-500 text-white px-3 py-1 text-sm rounded-md hover:bg-teal-600">Unduh Sertifikat</button>` : ''}
+                    </div>`;
+            });
+            content += '</div>';
+            list.innerHTML = content;
+        };
+        
+        // --- RENDER FUNCTIONS (ADMIN) ---
+        const renderAdminMembers = () => {
+            const container = document.getElementById('admin-members');
+            let content = `<h2 class="text-2xl font-bold mb-4">Manajemen Anggota</h2>
+                <div class="overflow-x-auto"><table class="w-full text-sm text-left text-gray-500">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3">Nama</th><th class="px-6 py-3">Kelas</th><th class="px-6 py-3">Ekskul</th>
+                        <th class="px-6 py-3">Status</th><th class="px-6 py-3">Aksi</th>
+                    </tr>
+                </thead><tbody>`;
+            
+            if (registeredStudents.length === 0) {
+                 content += `<tr><td colspan="5" class="text-center py-4">Belum ada pendaftar.</td></tr>`;
+            } else {
+                registeredStudents.forEach(s => {
+                    const ekskul = extracurriculars.find(e => e.id === s.ekskulId);
+                    content += `
+                        <tr class="bg-white border-b">
+                            <th class="px-6 py-4 font-medium text-gray-900">${s.studentName}</th>
+                            <td class="px-6 py-4">${s.studentClass}</td>
+                            <td class="px-6 py-4">${ekskul ? ekskul.name : 'N/A'}</td>
+                            <td class="px-6 py-4"><span class="px-2 inline-flex text-xs font-semibold rounded-full ${s.status === 'Disetujui' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">${s.status}</span></td>
+                            <td class="px-6 py-4 space-x-2 flex items-center">
+                                ${s.status === 'Menunggu' ? `<button data-id="${s.id}" class="approve-btn font-medium text-teal-600 hover:underline">Setujui</button>` : ''}
+                                <button data-id="${s.id}" class="remove-member-btn text-red-500 hover:text-red-700"><i class="fas fa-user-times"></i></button>
+                            </td>
+                        </tr>`;
+                });
+            }
+            content += `</tbody></table></div>`;
+            container.innerHTML = content;
+        };
+
+        const renderAdminEkskul = () => {
+            const container = document.getElementById('admin-ekskul');
+            container.innerHTML = `
+                <h2 class="text-2xl font-bold mb-6">Manajemen Ekskul</h2>
+                <form id="ekskul-form" class="mb-6 bg-gray-50/50 p-4 rounded-lg">
+                    <input type="hidden" id="ekskul-id-input">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div><label class="block text-sm font-medium">Nama Ekskul</label><input type="text" id="ekskul-name-input" required class="mt-1 w-full px-3 py-2 border rounded-md"></div>
+                        <div><label class="block text-sm font-medium">Deskripsi</label><input type="text" id="ekskul-desc-input" required class="mt-1 w-full px-3 py-2 border rounded-md"></div>
+                        <div><label class="block text-sm font-medium">Ikon (Font Awesome)</label><input type="text" id="ekskul-icon-input" required placeholder="Contoh: fa-music" class="mt-1 w-full px-3 py-2 border rounded-md"></div>
+                    </div>
+                    <div class="mt-4 flex justify-end space-x-2">
+                        <button type="button" id="cancel-edit-ekskul-btn" class="bg-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-400 hidden">Batal</button>
+                        <button type="submit" id="submit-ekskul-btn" class="bg-orange-500 text-white px-6 py-2 rounded-lg hover:bg-orange-600">Tambah</button>
+                    </div>
+                </form>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm"><thead class="text-xs text-gray-700 uppercase bg-gray-50"><tr><th class="px-6 py-3">Nama</th><th class="px-6 py-3">Deskripsi</th><th class="px-6 py-3">Aksi</th></tr></thead><tbody id="admin-ekskul-table"></tbody></table>
+                </div>`;
+            
+            const tableBody = document.getElementById('admin-ekskul-table');
+            tableBody.innerHTML = '';
+            extracurriculars.forEach(e => {
+                tableBody.innerHTML += `
+                    <tr class="bg-white border-b"><td class="px-6 py-4 font-medium">${e.name}</td><td class="px-6 py-4">${e.description}</td>
+                        <td class="px-6 py-4 flex space-x-2">
+                            <button data-id="${e.id}" class="edit-ekskul-btn text-teal-600 hover:text-teal-800"><i class="fas fa-edit"></i></button>
+                            <button data-id="${e.id}" class="delete-ekskul-btn text-red-600 hover:text-red-800"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>`;
+            });
+        };
+
+        const renderAdminSchedule = () => {
+            const container = document.getElementById('admin-schedule');
+            container.innerHTML = `<h2 class="text-2xl font-bold mb-4">Manajemen Jadwal</h2><div class="space-y-3 max-h-[60vh] overflow-y-auto pr-2"></div>`;
+            const list = container.querySelector('.space-y-3');
+            extracurriculars.forEach(e => {
+                list.innerHTML += `
+                    <div class="bg-gray-50 p-3 rounded-lg flex flex-col md:flex-row justify-between items-start md:items-center">
+                        <p class="font-semibold mb-2 md:mb-0">${e.name}</p>
+                        <div class="flex items-center w-full md:w-auto">
+                            <input type="text" value="${e.schedule}" class="schedule-input text-sm w-full md:w-auto border rounded-l-md px-2 py-1">
+                            <button data-id="${e.id}" class="save-schedule-btn bg-orange-500 text-white text-sm px-3 py-1.5 rounded-r-md hover:bg-orange-600">Simpan</button>
+                        </div>
+                    </div>`;
+            });
+        };
+
+        const renderAttendanceList = () => {
+            const container = document.getElementById('admin-attendance');
+            let content = `<h2 class="text-2xl font-bold mb-4">Penilaian Kehadiran & Poin Prestasi</h2><div class="space-y-3">`;
+            const approvedStudents = registeredStudents.filter(s => s.status === 'Disetujui');
+            if(approvedStudents.length === 0) {
+                content += `<p class="text-gray-500">Tidak ada anggota yang disetujui untuk dinilai.</p>`;
+            } else {
+                approvedStudents.forEach(s => {
+                    const ekskul = extracurriculars.find(e => e.id === s.ekskulId);
+                    if (!ekskul) return;
+                    content += `
+                        <div class="bg-gray-50 p-3 rounded-lg flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold">${s.studentName} - <span class="font-normal">${ekskul.name}</span></p>
+                                <p class="text-sm text-gray-600">Poin saat ini: <strong>${s.points || 0}</strong></p>
+                            </div>
+                            <div class="flex items-center flex-wrap gap-2">
+                                <button data-id="${s.id}" data-points="5" class="add-point-btn bg-green-500 text-white text-xs px-2 py-1 rounded hover:bg-green-600">+5 Poin</button>
+                                <button data-id="${s.id}" data-points="10" class="add-point-btn bg-teal-500 text-white text-xs px-2 py-1 rounded hover:bg-teal-600">+10 Poin</button>
+                                <button data-id="${s.id}" data-points="5" class="deduct-point-btn bg-red-500 text-white text-xs px-2 py-1 rounded hover:bg-red-600">-5 Poin</button>
+                            </div>
+                        </div>`;
+                });
+            }
+            content += `</div>`;
+            container.innerHTML = content;
+        };
+
+        const renderAdminExport = () => {
+            const container = document.getElementById('admin-export');
+            const sortedStudents = [...registeredStudents].sort((a, b) => a.studentClass.localeCompare(b.studentClass));
+            
+            let content = `<div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold">Semua Data Siswa Anggota Ekskul</h2>
+                <button id="export-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 shadow"><i class="fas fa-file-excel mr-2"></i>Export ke Tabel</button>
+            </div>
+            <div class="overflow-x-auto"><table class="w-full text-sm text-left text-gray-500">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3">Kelas</th><th class="px-6 py-3">Nama Siswa</th><th class="px-6 py-3">Ekstrakurikuler</th>
+                        <th class="px-6 py-3">Poin</th><th class="px-6 py-3">Status</th>
+                    </tr>
+                </thead><tbody>`;
+            
+            sortedStudents.forEach(s => {
+                const ekskul = extracurriculars.find(e => e.id === s.ekskulId);
+                content += `
+                    <tr class="bg-white border-b">
+                        <td class="px-6 py-4 font-semibold">${s.studentClass}</td>
+                        <td class="px-6 py-4">${s.studentName}</td>
+                        <td class="px-6 py-4">${ekskul ? ekskul.name : 'N/A'}</td>
+                        <td class="px-6 py-4">${s.points || 0}</td>
+                        <td class="px-6 py-4">${s.status}</td>
+                    </tr>`;
+            });
+            content += `</tbody></table></div>`;
+            container.innerHTML = content;
+        };
+
+        // --- EVENT LISTENERS ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorEl = document.getElementById('login-error');
+
+            if (username === 'siswa' && password === '123') {
+                errorEl.classList.add('hidden');
+                switchView('student-view');
+                currentUser = { name: "Siswa Demo", class: "XI IPA 1", role: 'student' };
+                document.getElementById('student-name').textContent = currentUser.name;
+                renderAll();
+            } else if (username === 'admin' && password === '123') {
+                errorEl.classList.add('hidden');
+                switchView('admin-view');
+                currentUser = { name: "Admin", role: 'admin' };
+                renderAll();
+            } else {
+                errorEl.textContent = 'Username atau password salah.';
+                errorEl.classList.remove('hidden');
+            }
+            loginForm.reset();
+        });
+        
+        document.getElementById('cancel-confirmation-btn').addEventListener('click', () => {
+            document.getElementById('confirmation-modal').classList.add('hidden');
+            confirmActionCallback = null;
+        });
+
+        document.getElementById('confirm-action-btn').addEventListener('click', () => {
+            if (confirmActionCallback) {
+                confirmActionCallback();
+            }
+            document.getElementById('confirmation-modal').classList.add('hidden');
+            confirmActionCallback = null;
+        });
+
+        document.getElementById('student-logout-btn').addEventListener('click', () => { currentUser = null; switchView('login-view'); });
+        document.getElementById('admin-logout-btn').addEventListener('click', () => { currentUser = null; switchView('login-view'); });
+        document.getElementById('cancel-register-btn').addEventListener('click', () => { document.getElementById('register-modal').classList.add('hidden'); document.getElementById('register-form').reset(); });
+
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            currentUser = { 
+                name: document.getElementById('student-name-input').value,
+                class: document.getElementById('student-class-input').value,
+                role: 'student'
+            };
+            registeredStudents.push({
+                id: Date.now(),
+                studentName: currentUser.name,
+                studentClass: currentUser.class,
+                ekskulId: parseInt(document.getElementById('register-ekskul-id').value),
+                status: 'Menunggu',
+                points: 0
+            });
+            showToast('Pendaftaran berhasil! Menunggu persetujuan admin.');
+            document.getElementById('register-modal').classList.add('hidden');
+            e.target.reset();
+            document.getElementById('student-name').textContent = currentUser.name;
+            renderAll();
+        });
+
+        document.getElementById('app').addEventListener('click', e => {
+            const target = e.target;
+            const btn = target.closest('button');
+            if (!btn) return;
+
+            // Open Register Modal
+            if (btn.matches('.register-btn')) {
+                document.getElementById('register-ekskul-id').value = btn.dataset.id;
+                document.getElementById('register-ekskul-name').textContent = btn.dataset.name;
+                document.getElementById('register-modal').classList.remove('hidden');
+            }
+            // Download Certificate
+            else if (btn.matches('.download-cert-btn')) {
+                showToast(`Sertifikat untuk ${btn.dataset.ekskul} akan diunduh. (simulasi)`);
+            }
+            // Admin: Approve Member
+            else if (btn.matches('.approve-btn')) {
+                const student = registeredStudents.find(s => s.id === parseInt(btn.dataset.id));
+                if (student) {
+                    student.status = 'Disetujui';
+                    showToast(`Pendaftaran ${student.studentName} disetujui!`);
+                    renderAll();
+                }
+            }
+             // Admin: Remove Member
+            else if (btn.matches('.remove-member-btn')) {
+                const studentId = parseInt(btn.dataset.id);
+                const studentName = registeredStudents.find(s=>s.id === studentId)?.studentName || "Siswa";
+                showConfirmationModal(`Anda akan mengeluarkan ${studentName} dari ekskul.`, () => {
+                    registeredStudents = registeredStudents.filter(s => s.id !== studentId);
+                    showToast(`${studentName} telah dikeluarkan.`, false);
+                    renderAll();
+                });
+            }
+            // Admin: Add/Deduct Points
+            else if (btn.matches('.add-point-btn, .deduct-point-btn')) {
+                const student = registeredStudents.find(s => s.id === parseInt(btn.dataset.id));
+                if (student) {
+                    const points = parseInt(btn.dataset.points);
+                    const action = btn.matches('.add-point-btn') ? 'add' : 'deduct';
+                    if (action === 'add') {
+                        student.points = (student.points || 0) + points;
+                        showToast(`${points} poin ditambahkan untuk ${student.studentName}`);
+                    } else {
+                        student.points = Math.max(0, (student.points || 0) - points);
+                        showToast(`${points} poin dikurangi dari ${student.studentName}`, false);
+                    }
+                    renderAll();
+                }
+            }
+            // Admin: CRUD Ekskul (Edit, Delete, Cancel)
+            else if (btn.matches('.edit-ekskul-btn')) {
+                const ekskul = extracurriculars.find(e => e.id === parseInt(btn.dataset.id));
+                if (ekskul) {
+                    document.getElementById('ekskul-id-input').value = ekskul.id;
+                    document.getElementById('ekskul-name-input').value = ekskul.name;
+                    document.getElementById('ekskul-desc-input').value = ekskul.description;
+                    document.getElementById('ekskul-icon-input').value = ekskul.icon;
+                    document.getElementById('submit-ekskul-btn').textContent = 'Update';
+                    document.getElementById('cancel-edit-ekskul-btn').classList.remove('hidden');
+                }
+            }
+            else if (btn.matches('.delete-ekskul-btn')) {
+                const ekskulId = parseInt(btn.dataset.id);
+                const ekskulName = extracurriculars.find(e => e.id === ekskulId)?.name || "Ekskul ini";
+                showConfirmationModal(`Anda akan menghapus ${ekskulName}. Semua data pendaftaran terkait akan terpengaruh.`, () => {
+                    extracurriculars = extracurriculars.filter(e => e.id !== ekskulId);
+                    showToast('Ekstrakurikuler berhasil dihapus.');
+                    renderAll();
+                });
+            }
+            else if (btn.id === 'cancel-edit-ekskul-btn') {
+                document.getElementById('ekskul-form').reset();
+                document.getElementById('ekskul-id-input').value = '';
+                document.getElementById('submit-ekskul-btn').textContent = 'Tambah';
+                btn.classList.add('hidden');
+            }
+            // Admin: Save Schedule
+            else if (btn.matches('.save-schedule-btn')) {
+                const ekskul = extracurriculars.find(e => e.id === parseInt(btn.dataset.id));
+                if (ekskul) {
+                    ekskul.schedule = btn.previousElementSibling.value;
+                    showToast(`Jadwal ${ekskul.name} diperbarui.`);
+                    renderAll();
+                }
+            }
+            // Admin: Export Data
+            else if (btn.id === 'export-btn') {
+                 const tableHTML = document.getElementById('admin-export').querySelector('table').outerHTML;
+                 const newWindow = window.open();
+                 newWindow.document.write(`
+                    <html><head><title>Data Siswa Ekskul</title>
+                    <style>body{font-family:sans-serif} table{border-collapse:collapse; width:100%;} th,td{border:1px solid #ddd; padding:8px;} th{background-color:#f2f2f2;}</style>
+                    </head><body><h1>Data Siswa Anggota Ekstrakurikuler</h1>${tableHTML}</body></html>`);
+                 newWindow.document.close();
+            }
+        });
+
+        document.getElementById('app').addEventListener('submit', e => {
+             e.preventDefault();
+             // Admin: Add/Update Ekskul
+             if (e.target.id === 'ekskul-form') {
+                const id = parseInt(document.getElementById('ekskul-id-input').value);
+                const name = document.getElementById('ekskul-name-input').value;
+                const desc = document.getElementById('ekskul-desc-input').value;
+                const icon = document.getElementById('ekskul-icon-input').value;
+                if (id) {
+                    const index = extracurriculars.findIndex(ex => ex.id === id);
+                    extracurriculars[index] = { ...extracurriculars[index], name, description: desc, icon };
+                    showToast('Ekskul berhasil diperbarui.');
+                } else {
+                    extracurriculars.push({ id: Date.now(), name, description: desc, icon, schedule: "Belum diatur" });
+                    showToast('Ekskul baru berhasil ditambahkan.');
+                }
+                e.target.reset();
+                document.getElementById('ekskul-id-input').value = '';
+                document.getElementById('submit-ekskul-btn').textContent = 'Tambah';
+                document.getElementById('cancel-edit-ekskul-btn').classList.add('hidden');
+                renderAll();
+             }
+        });
+
+        // --- INISIALISASI ---
+        const setupNav = (buttons, pages, activeBg) => {
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buttons.forEach(b => {
+                        b.classList.remove('active-nav', activeBg, 'text-white');
+                        b.classList.add('font-semibold', 'text-gray-600', 'hover:bg-orange-100'); // Reset admin style
+                        b.classList.add('font-semibold', 'text-gray-600', 'hover:bg-teal-100'); // Reset student style
+                    });
+                    btn.classList.add('active-nav', activeBg, 'text-white');
+                    btn.classList.remove('text-gray-600', 'hover:bg-orange-100', 'hover:bg-teal-100');
+                    pages.forEach(p => p.classList.toggle('hidden', p.id !== btn.dataset.target));
+                });
+            });
+        };
+        setupNav(studentNavBtns, studentPages, 'bg-teal-500');
+        setupNav(adminNavBtns, adminPages, 'bg-orange-500');
+    });
+    </script>
+</body>
+</html>
+
